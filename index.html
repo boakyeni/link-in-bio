@@ -1,51 +1,107 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <title>Kojo Nimako - Link</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="./index.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js"></script>
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            VANTA.FOG({
-                el: "#vanta",
-                mouseControls: true,
-                touchControls: true,
-                gyroControls: false,
-                minHeight: 200.00,
-                minWidth: 200.00,
-                lowlightColor: 0x2c00ff
-            })
-        })
-    </script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.birds.min.js"></script>
 </head>
 
-<body id="">
+<body>
+    <div id="vanta" aria-hidden="true">
+        <video id="background-video" muted loop playsinline preload="none">
+            <source src="./images/palm-tree-bg.mp4" type="video/mp4" />
+            <source src="./images/palm-tree-bg.webm" type="video/webm" />
+        </video>
+    </div>
     <main>
-    <header>
-        <img src="./images/kojo.jpg" />
-        <h1>
-            @kojo.akuoko
-        </h1>
-    </header>
-    <ul>
-        <li>
-            <a href="https://kojo.vercel.app/">Official Website</a>
-        </li>
-        <li>
-            <a href="">
-                Twitter
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/boakyeni">
-                GitHub
-            </a>
-        </li>
-    </ul>
+        <header>
+            <img src="./images/kojo.jpg" alt="" />
+            <h1>
+                @kojo.akuoko
+            </h1>
+        </header>
+        <ul>
+            <li>
+                <a href="https://kojo.vercel.app/">My Portfolio</a>
+            </li>
+            <li>
+                <a href="https://thedtlabookclub.vercel.app/">
+                    The DTLA BookClub
+                </a>
+            </li>
+            <li>
+                <a href="https://github.com/boakyeni">
+                    GitHub
+                </a>
+            </li>
+        </ul>
     </main>
+    <button id="background-toggle" type="button" hidden>Play background</button>
+    <script>
+        const video = document.getElementById('background-video');
+        const toggle = document.getElementById('background-toggle');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let birds;
+        let pausedByVisitor = false;
+
+        function startBirds() {
+            if (birds || video.paused || reducedMotion.matches || !window.VANTA?.BIRDS) return;
+            try {
+                birds = window.VANTA.BIRDS({
+                    el: '#vanta',
+                    mouseControls: true,
+                    touchControls: true,
+                    gyroControls: true,
+                    minHeight: 100,
+                    minWidth: 200,
+                    scale: 1,
+                    scaleMobile: 1,
+                    backgroundAlpha: 0,
+                    wingSpan: 40,
+                    speedLimit: 4,
+                    separation: 100,
+                    alignment: 77,
+                    cohesion: 5,
+                    quantity: 1
+                });
+            } catch {
+                // Keep the video visible if WebGL is unavailable.
+            }
+        }
+
+        function applyMotionPreference() {
+            toggle.hidden = reducedMotion.matches;
+            if (reducedMotion.matches || pausedByVisitor) {
+                video.pause();
+            } else {
+                video.play().catch(() => {
+                    toggle.textContent = 'Play background';
+                });
+            }
+        }
+
+        video.addEventListener('playing', () => {
+            video.classList.add('is-visible');
+            toggle.textContent = 'Pause background';
+            startBirds();
+        });
+        video.addEventListener('pause', () => {
+            toggle.textContent = 'Play background';
+            birds?.destroy();
+            birds = undefined;
+        });
+        toggle.addEventListener('click', () => {
+            pausedByVisitor = !video.paused;
+            applyMotionPreference();
+        });
+        reducedMotion.addEventListener('change', applyMotionPreference);
+        window.addEventListener('DOMContentLoaded', startBirds);
+        applyMotionPreference();
+    </script>
 </body>
 
 </html>

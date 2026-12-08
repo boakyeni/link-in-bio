@@ -8,6 +8,48 @@ body{
     background: url(./images/enoshima.jpeg) repeat center center fixed;
     background-size: cover;
 }
+#vanta {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+#background-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+#background-video.is-visible {
+    opacity: 1;
+}
+main {
+    position: relative;
+}
+#background-toggle {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid #fffa;
+    border-radius: 999px;
+    background: #161616d9;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+#background-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    #vanta {
+        display: none;
+    }
+}
 header {
     margin-top: 1em;
     text-align: center;
@@ -40,6 +82,7 @@ ul {
     list-style: none;
     margin: 0 auto;
     padding: 2em;
+    max-width: 480px;
 }
 
 ul > li {
